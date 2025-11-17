@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aventura dos Números</title>
+    <style>
+        :root {
+            --cor-primaria: #4a90e2;
+            --cor-secundaria: #50e3c2;
+            --cor-sucesso: #7ed321;
+            --cor-erro: #d0021b;
+            --cor-fundo: #f4f8f9;
+            --cor-texto: #333;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: var(--cor-fundo);
+            color: var(--cor-texto);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #game-container {
+            max-width: 600px;
+            width: 100%;
+            margin: 15px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border: 1px solid #ddd;
+        }
+
+        .screen {
+            padding: 30px 25px;
+            text-align: center;
+        }
+
+        #start-screen h1 {
+            color: var(--cor-primaria);
+            margin-top: 0;
+        }
+        #start-screen p {
+            font-size: 1.1em;
+            line-height: 1.5;
+        }
+
+        #game-screen {
+            display: none;
+        }
+
+        #scenario-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        #scenario-title {
+            font-size: 1.5em;
+            color: var(--cor-primaria);
+            margin: 0;
+            text-align: left;
+        }
+
+        #score-display {
+            font-size: 1.2em;
+            font-weight: bold;
+            white-space: nowrap;
+            margin-left: 10px;
+        }
+
+        #question-area {
+            background-color: var(--cor-fundo);
+            padding: 20px;
+            border-radius: 8px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        #question-text {
+            font-size: 1.4em;
+            font-weight: bold;
+            line-height: 1.4;
+        }
+
+        #timer-bar {
+            width: 100%;
+            height: 10px;
+            background-color: #eee;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        #timer-progress {
+            height: 100%;
+            width: 100%;
+            background-color: var(--cor-sucesso);
+            transition: width 0.1s linear;
+        }
+        #timer-bar.warning #timer-progress { background-color: #f5a623; }
+        #timer-bar.danger #timer-progress { background-color: var(--cor-erro); }
+
+        #answer-input {
+            width: 80%;
+            font-size: 1.8em;
+            padding: 10px;
+            text-align: center;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            -moz-appearance: textfield;
+        }
+        #answer-input::-webkit-outer-spin-button,
+        #answer-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .btn {
+            display: inline-block;
+            font-size: 1.2em;
+            font-weight: bold;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            color: #fff;
+            background-color: var(--cor-primaria);
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .btn:hover { background-color: #3a7bc8; }
+        .btn:active { transform: scale(0.98); }
+
+        .btn-large {
+            width: 80%;
+            padding: 15px;
+            font-size: 1.4em;
+        }
+
+        #feedback {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 15px;
+            min-height: 30px;
+        }
+        .feedback-correct { color: var(--cor-sucesso); }
+        .feedback-wrong { color: var(--cor-erro); }
+
+        #end-screen {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+
+        <div id="start-screen" class="screen">
+            <h1>🎒 Aventura dos Números</h1>
+            <p>O Reino Matemático precisa da sua ajuda! Resolva os enigmas do "Guardião dos Problemas" e ajude os habitantes.</p>
+            <p>Você está pronto, Aventureiro?</p>
+            <button id="start-btn" class="btn btn-large">Iniciar Jogo</button>
+        </div>
+
+        <div id="game-screen" class="screen">
+            <div id="scenario-header">
+                <h2 id="scenario-title">Carregando...</h2>
+                <span id="score-display">Acertos: 0 / 15</span>
+            </div>
+            <div id="timer-bar"><div id="timer-progress"></div></div>
+            <div id="question-area">
+                <p id="question-text">Quanto é 5 + 3?</p>
+            </div>
+            <input type="number" id="answer-input" placeholder="Resposta">
+            <button id="submit-btn" class="btn">Responder</button>
+            <p id="feedback"></p>
+        </div>
+
+        <div id="end-screen" class="screen">
+            <h2 id="end-title">🎉 Parabéns! 🎉</h2>
+            <p id="end-message">Você conseguiu 10 de 15!</p>
+            <p id="end-score"></p>
+            <button id="next-level-btn" class="btn btn-large">Próximo Nível</button>
+            <button id="retry-level-btn" class="btn btn-large" style="display:none; background-color: #f5a623;">Tentar Novamente</button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. CONFIGURAÇÃO DO JOGO ---
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        const startBtn = document.getElementById('start-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const nextLevelBtn = document.getElementById('next-level-btn');
+        const retryLevelBtn = document.getElementById('retry-level-btn');
+        const scenarioTitle = document.getElementById('scenario-title');
+        const scoreDisplay = document.getElementById('score-display');
+        const questionText = document.getElementById('question-text');
+        const answerInput = document.getElementById('answer-input');
+        const feedback = document.getElementById('feedback');
+        const timerBar = document.getElementById('timer-bar');
+        const timerProgress = document.getElementById('timer-progress');
+        const endTitle = document.getElementById('end-title');
+        const endMessage = document.getElementById('end-message');
+        const endScore = document.getElementById('end-score');
+
+        // Configurações do Jogo (Baseado nas suas regras)
+        const TOTAL_QUESTIONS = 15;
+        const MIN_TO_PASS = 10;
+        const QUESTION_TIME_LIMIT = 30; // 30 segundos
+        const FEEDBACK_WAIT_TIME = 2000; // 2 segundos
+
+        // Estado do Jogo
+        let currentScenarioIndex = 0;
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timeLeft = QUESTION_TIME_LIMIT;
+        let timerInterval = null;
+        let currentQuestion = {};
+
+        // Web Audio API para o som de "festa"
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        function playPartySound() {
+            try {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                oscillator.type = 'sine';
+                const now = audioContext.currentTime;
+                gainNode.gain.setValueAtTime(0.5, now);
+                oscillator.frequency.setValueAtTime(523.25, now); // C5
+                oscillator.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                oscillator.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                oscillator.frequency.setValueAtTime(1046.50, now + 0.3); // C6
+                gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+                oscillator.start(now);
+                oscillator.stop(now + 0.8);
+            } catch (e) {
+                console.error("Web Audio API falhou.", e);
+            }
+        }
+
+        // --- 2. BANCO DE CENÁRIOS E PERGUNTAS ---
+        const scenarios = [
+            { name: "🌳 Floresta da Adição", type: "addition" },
+            { name: "⛰️ Caverna da Subtração", type: "subtraction" },
+            { name: "🏔️ Montanha da Multiplicação", type: "multiplication" },
+            { name: "💧 Rio das Divisões", type: "division" },
+            { name: "🏘️ Vila Mista", type: "mixed" }
+        ];
+
+        // Gerador de Perguntas Dinâmicas (Aprendizagem Contextualizada)
+        function generateQuestion(type) {
+            let n1, n2, answer;
+            let question = {};
+            let difficulty = currentScenarioIndex + 1;
+            
+            switch(type) {
+                case "addition":
+                    n1 = Math.floor(Math.random() * (difficulty * 10)) + 1;
+                    n2 = Math.floor(Math.random() * (difficulty * 10)) + 1;
+                    answer = n1 + n2;
+                    if (Math.random() > 0.5) {
+                        question.text = `Ajude o esquilo a juntar ${n1} nozes com mais ${n2}. Quantas são?`;
+                    } else {
+                        question.text = `Quanto é ${n1} + ${n2}?`;
+                    }
+                    question.answer = answer;
+                    break;
+                
+                case "subtraction":
+                    n1 = Math.floor(Math.random() * (difficulty * 10)) + 5;
+                    n2 = Math.floor(Math.random() * n1) + 1;
+                    answer = n1 - n2;
+                    if (Math.random() > 0.5) {
+                        question.text = `A tartaruga tinha ${n1} pedras e perdeu ${n2}. Quantas restaram?`;
+                    } else {
+                        question.text = `Quanto é ${n1} - ${n2}?`;
+                    }
+                    question.answer = answer;
+                    break;
+
+                case "multiplication":
+                    n1 = Math.floor(Math.random() * (difficulty * 2)) + 1;
+                    n2 = Math.floor(Math.random() * 10) + 1;
+                    answer = n1 * n2;
+                    if (Math.random() > 0.5) {
+                        question.text = `Se cada caixa tem ${n2} maçãs, quantas maçãs há em ${n1} caixas?`;
+                    } else {
+                        question.text = `Quanto é ${n1} x ${n2}?`;
+                    }
+                    question.answer = answer;
+                    break;
+
+                case "division":
+                    answer = Math.floor(Math.random() * 10) + 1;
+                    n2 = Math.floor(Math.random() * (difficulty * 2)) + 2;
+                    n1 = answer * n2;
+                    if (Math.random() > 0.5) {
+                        question.text = `Vamos dividir ${n1} moedas igualmente entre ${n2} exploradores. Quantas cada um recebe?`;
+                    } else {
+                        question.text = `Quanto é ${n1} ÷ ${n2}?`;
+                    }
+                    question.answer = answer;
+                    break;
+
+                case "mixed":
+                    const randomType = ["addition", "subtraction", "multiplication", "division"][Math.floor(Math.random() * 4)];
+                    return generateQuestion(randomType);
+            }
+            return question;
+        }
+
+        // --- 3. LÓGICA DO JOGO ---
+        startBtn.addEventListener('click', startGame);
+
+        function startGame() {
+            startScreen.style.display = 'none';
+            endScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+            currentScenarioIndex = 0;
+            loadScenario(currentScenarioIndex);
+        }
+
+        function loadScenario(index) {
+            if (index >= scenarios.length) {
+                showEndScreen(true, true); // (passou = true, fimDeJogo = true)
+                return;
+            }
+            const scenario = scenarios[index];
+            scenarioTitle.textContent = scenario.name;
+            currentQuestionIndex = 0;
+            score = 0;
+            updateScore();
+            gameScreen.style.display = 'block';
+            endScreen.style.display = 'none';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            feedback.textContent = '';
+            feedback.className = '';
+            answerInput.value = '';
+            answerInput.disabled = false;
+            submitBtn.disabled = false;
+            
+            if (currentQuestionIndex >= TOTAL_QUESTIONS) {
+                endScenario();
+                return;
+            }
+
+            const scenario = scenarios[currentScenarioIndex];
+            currentQuestion = generateQuestion(scenario.type);
+            questionText.textContent = currentQuestion.text;
+
+            startTimer();
+            answerInput.focus();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = QUESTION_TIME_LIMIT;
+            timerProgress.style.width = '100%';
+            timerBar.className = '';
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                let widthPercent = (timeLeft / QUESTION_TIME_LIMIT) * 100;
+                timerProgress.style.width = widthPercent + '%';
+
+                if (timeLeft <= 10 && timeLeft > 5) { timerBar.className = 'warning'; }
+                else if (timeLeft <= 5) { timerBar.className = 'danger'; }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleAnswer(false, true); // (resposta errada, tempo esgotado = true)
+                }
+            }, 1000);
+        }
+
+        submitBtn.addEventListener('click', () => handleAnswer(false));
+        answerInput.addEventListener('keyup', (event) => {
+            if (event.key === 'Enter') { handleAnswer(false); }
+        });
+
+        function handleAnswer(wasTimeOut = false) {
+            clearInterval(timerInterval);
+            answerInput.disabled = true;
+            submitBtn.disabled = true;
+
+            if (wasTimeOut) {
+                feedback.textContent = `O tempo acabou! A resposta era ${currentQuestion.answer}.`;
+                feedback.className = 'feedback-wrong';
+            } else {
+                const userAnswer = parseInt(answerInput.value);
+                if (userAnswer === currentQuestion.answer) {
+                    feedback.textContent = 'Ótimo! Você pensou bem!';
+                    feedback.className = 'feedback-correct';
+                    score++;
+                } else {
+                    feedback.textContent = `Quase! A resposta correta é ${currentQuestion.answer}.`;
+                    feedback.className = 'feedback-wrong';
+                }
+            }
+            currentQuestionIndex++;
+            updateScore();
+            setTimeout(loadQuestion, FEEDBACK_WAIT_TIME);
+        }
+
+        function updateScore() {
+            scoreDisplay.textContent = `Acertos: ${score} / ${TOTAL_QUESTIONS}`;
+        }
+
+        // --- 4. FIM DO CENÁRIO E PROGRESSÃO ---
+        function endScenario() {
+            gameScreen.style.display = 'none';
+            endScreen.style.display = 'block';
+            showEndScreen(score >= MIN_TO_PASS, false);
+        }
+
+        function showEndScreen(didPass, isGameFinished) {
+            if (isGameFinished) {
+                endTitle.textContent = "🏆 CONCLUÍDO! 🏆";
+                endMessage.textContent = "Você ajudou todo o Reino Matemático e se tornou um Mestre dos Números!";
+                endScore.textContent = `Pontuação final: ${score} / ${TOTAL_QUESTIONS}`;
+                nextLevelBtn.textContent = "Jogar Novamente";
+                nextLevelBtn.style.display = 'block';
+                retryLevelBtn.style.display = 'none';
+            } else if (didPass) {
+                endTitle.textContent = "🎉 Cenário Completo! 🎉";
+                endMessage.textContent = `Você acertou ${score} de ${TOTAL_QUESTIONS} perguntas.`;
+                endScore.textContent = "Medalha de Habilidade conquistada!";
+                nextLevelBtn.textContent = "Próximo Nível";
+                nextLevelBtn.style.display = 'block';
+                retryLevelBtn.style.display = 'none';
+                playPartySound(); // Barulho de festa!
+            } else {
+                endTitle.textContent = "🤔 Quase lá!";
+                endMessage.textContent = `Você acertou ${score} de ${TOTAL_QUESTIONS}. Você precisa de ${MIN_TO_PASS} para avançar.`;
+                endScore.textContent = "Revise seus cálculos e tente novamente!";
+                nextLevelBtn.style.display = 'none';
+                retryLevelBtn.style.display = 'block';
+            }
+        }
+
+        nextLevelBtn.addEventListener('click', () => {
+            if (nextLevelBtn.textContent === "Jogar Novamente") {
+                currentScenarioIndex = 0;
+            } else {
+                currentScenarioIndex++;
+            }
+            loadScenario(currentScenarioIndex);
+        });
+
+        retryLevelBtn.addEventListener('click', () => {
+            loadScenario(currentScenarioIndex); // Recarrega o mesmo cenário
+        });
+
+    </script>
+</body>
+</html>
